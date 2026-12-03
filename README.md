@@ -12,9 +12,7 @@ FTB Evolution 2 shipped [Thaumaturge](https://github.com/Leclowndu93150/Thaumatu
 The installer adds both mods back. It merges the Thaumaturge quest chapter and the rest of the removed content
 into later pack versions, without losing the later improvements and fixes.
 
-We also apply some minor performance improvements here. For instance, the Iron Jetpacks HUD redoes the same text
-work every frame, which creates a lot of garbage for Java to clean up. The installer fixes that, so your game spends
-less time on garbage collection. If you do not want these improvements, pass `--no-performance` to the CLI.
+We also apply some minor performance improvements here. For instance, the Iron Jetpacks HUD generates lots of memory allocations. The installer patches its text renderer, which greatly reduces GC pressure. If you do not want these improvements, pass `--no-performance` to the CLI.
 
 This is a hack that took several manual patches. I hope FTB manages to reintegrate Thaumaturge into the pack.
 
