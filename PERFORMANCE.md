@@ -1,14 +1,15 @@
-# FTB Evolution 2 1.9.0 to 1.11.0: CPU and allocation findings
+# FTB Evolution 2 1.9.0 to 1.12.0: CPU and allocation findings
 
 These findings come from profiling a player's game on FTB Evolution 2 1.9.0 (Minecraft 26.1.2, NeoForge
 26.1.2.126). Each section lists the problem, the evidence, the fix that this installer applies, and the fix we
-suggest for the pack or upstream. 1.10.0, 1.10.1 and 1.11.0 ship the same KubeJS, Incendium, Iron Jetpacks and
-Pipez jars, so each fix applies unchanged.
+suggest for the pack or upstream. 1.10.0 to 1.12.0 ship the same KubeJS, Incendium, Iron Jetpacks and Pipez jars,
+so each fix applies unchanged. 1.12.0 ships the KubeJS web server turned off, so the installer leaves it as it is.
 
 The profile numbers come from two 15–20 s samples on the player's machine. The code findings come from decompiling
 the mod jars that 1.9.0 ships. The FancyMenu findings come from its source on GitHub. Upstream status was checked on
 2026-11-15. 1.9.0 ships the newest release of every mod below, and 1.10.0 and 1.10.1 ship the same jars, so no
 released fix exists for any of them. 1.11.0 updates FancyMenu to 3.11.0, which keeps the same `pushPose` mixin.
+On 2026-12-03, Incendium#158 and pipez#311 were still open, and 1.12.0 ships the same jars as 1.11.0.
 
 The first profile used about 320–370% of one core. After some fixes by hand, including GC flag changes, the second
 used about 226%: render thread 74%, server thread 35%, concurrent GC 41%, chunk render workers 32% and entity culling
@@ -22,13 +23,14 @@ What was tested:
 - A 1.10.0 dedicated server also booted cleanly with all fixes, with no new ERROR or WARN lines. `file/evo2-performance`
   loaded first among the file packs, and `in.prism` already existed when the server finished loading.
 - A 1.11.0 dedicated server booted with all fixes and the same ERROR and WARN lines as 1.10.1.
+- A 1.12.0 dedicated server booted with all fixes and the same ERROR and WARN lines as 1.11.0.
 - The patched Pipez and Iron Jetpacks classes, and the helper class, pass `-Xverify:all` against the 26.1.2 client and
   NeoForge libraries. Neither patched method has run in a game yet.
 - A second install plans nothing, and `--uninstall` restores the original jars byte for byte.
 
 | # | Mod | Problem | Installer fix | Pack-side fix |
 |---|---|---|---|---|
-| 1 | KubeJS 8.0.8 | Local web server spins a core | `web_server.json`: `"enabled": false` | Ship that setting |
+| 1 | KubeJS 8.0.8 | Local web server spins a core | `web_server.json`: `"enabled": false` | Shipped in 1.12.0 |
 | 2 | Incendium 5.4.12 | ~220 command exceptions/s, missing objective | Datapack override | Report upstream, or ship the datapack |
 | 3 | Iron Jetpacks 9.0.3 | HUD re-runs bidi reordering every frame | Bytecode patch | Report upstream |
 | 4 | Pipez 1.2.31 | Fluid pipes build filter lists on every insert | Bytecode patch | Report upstream |
@@ -57,10 +59,10 @@ That thread keeps one core at 100% for the whole session.
 
 **Installer fix:** sets `"enabled": false` in `kubejs/config/web_server.json` and keeps the other keys.
 
-**Pack fix:** ship `"enabled": false`. Upstream, `tiny-java-server` should block in `accept()` or wait on a
-`Selector`.
+**Pack fix:** ship `"enabled": false`. 1.12.0 does, and the installer changes nothing there. Upstream,
+`tiny-java-server` should block in `accept()` or wait on a `Selector`.
 
-**Also:** 1.8.1 to 1.11.0 ship `web_server.json` with a fixed `auth` value, so every install has the same token.
+**Also:** 1.8.1 to 1.12.0 ship `web_server.json` with a fixed `auth` value, so every install has the same token.
 The server binds to `127.0.0.1` when `public_address` is empty, which limits the exposure. Leaving `auth` out of the
 shipped file makes KubeJS generate a random token per install (`WebServerProperties.load()`).
 

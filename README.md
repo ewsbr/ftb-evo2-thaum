@@ -103,7 +103,8 @@ FTB App, CurseForge, the Modrinth App, ATLauncher and GDLauncher.
 
 These fixes do not depend on Thaumaturge. [PERFORMANCE.md](PERFORMANCE.md) describes each problem and its evidence.
 
-- KubeJS's local web server is turned off. Its accept loop keeps one core busy for the whole session.
+- KubeJS's local web server is turned off. Its accept loop keeps one core busy for the whole session. 1.12.0 already
+  ships it turned off.
 - A global datapack, `datapacks/evo2-performance`, adds the `in.prism` objective that Incendium's player tick uses
   but never creates. It also guards the Incendium tick commands that throw several hundred exceptions a second.
 - Iron Jetpacks' HUD reuses its text components, so Minecraft stops re-running bidi reordering on them every frame.
@@ -128,8 +129,8 @@ the built jar.
 
 ## Compatibility
 
-Tested on every FTB Evolution 2 release from 1.0.1-rc.1 to 1.11.0, including dedicated server boots on 1.8.1, 1.9.0,
-1.10.0, 1.10.1 and 1.11.0.
+Tested on every FTB Evolution 2 release from 1.0.1-rc.1 to 1.12.0, including dedicated server boots on 1.8.1, 1.9.0,
+1.10.0, 1.10.1, 1.11.0 and 1.12.0.
 Windows and macOS support is implemented but has not been tested yet. Reports are welcome.
 
 ## Building
