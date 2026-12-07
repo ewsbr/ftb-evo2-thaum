@@ -9,10 +9,12 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -25,6 +27,7 @@ public class RestoreTest {
         integrationSources();
         functionGuard();
         hudTextCacheStandsAlone();
+        baseAspects();
         Path work = Path.of(args.length > 0 ? args[0] : "build/test-work");
         uninstallAfterPackUpdate(work);
         performance(work);
@@ -141,6 +144,34 @@ public class RestoreTest {
         String kept = "\n# tag @s remove a\nscoreboard players set @s x 0\nexecute as @a run tag @s add a\n";
         check(FunctionGuard.rewrite(kept).equals(kept),
                 "comments, bare score targets and execute lines are kept");
+    }
+
+    /** The form rules must reproduce what Thaumaturge 1.1.0 declares for vanilla iron, gold and copper. */
+    private static void baseAspects() {
+        Map<String, Object> iron = BaseAspects.entries(List.of(BaseAspects.Material.metal("iron", "metallum", 15)));
+        check(aspects(iron, "#c:storage_blocks/iron").equals("metallum45 ordo5"), "a block is 3 ingots and ordo 5");
+        check(aspects(iron, "#c:ores/iron").equals("metallum15 terra5"), "an ore is an ingot and terra 5");
+        check(aspects(iron, "#c:raw_materials/iron").equals("metallum15 terra2"), "a raw ore is an ingot and terra 2");
+        check(aspects(iron, "#c:nuggets/iron").equals("metallum1"), "an iron nugget is metallum 1");
+        Map<String, Object> gold = BaseAspects.entries(
+                List.of(BaseAspects.Material.metal("gold", "metallum", 10, "desiderium", 10)));
+        check(aspects(gold, "#c:nuggets/gold").equals("metallum1 desiderium1"), "a gold nugget keeps desiderium 1");
+        Map<String, Object> copper = BaseAspects.entries(
+                List.of(BaseAspects.Material.metal("copper", "metallum", 10, "permutatio", 5)));
+        check(aspects(copper, "#c:nuggets/copper").equals("metallum1"), "a copper nugget drops permutatio 5");
+        Map<String, Object> dust = BaseAspects.entries(List.of(BaseAspects.Material.dust("iron", "metallum", 15)));
+        check(dust.keySet().equals(Set.of("#c:dusts/iron")) && aspects(dust, "#c:dusts/iron").equals("metallum15 perditio1"),
+                "a dust-only material declares only its dust, at one perditio more than the ingot");
+    }
+
+    private static String aspects(Map<String, Object> entries, String key) {
+        List<String> out = new ArrayList<>();
+        for (Object o : (List<?>) entries.get(key)) {
+            Map<?, ?> e = (Map<?, ?>) o;
+            String aspect = Json5.str(e.get("aspect")).substring("thaumaturge:".length());
+            out.add(aspect + ((Json5.Num) e.get("amount")).raw());
+        }
+        return String.join(" ", out);
     }
 
     /** Only HudTextCache.class is copied into Iron Jetpacks, so it must load and run with nothing else. */

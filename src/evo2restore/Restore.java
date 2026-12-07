@@ -24,6 +24,7 @@ final class Restore {
             "488530B6F1A92B79", "2FAC07A361E5E508", "2AFA2CD4B58CB9F8", "2CF474D13EF33B28");
     static final List<String> REQUIRED_MODS = List.of("ftbquests", "ae2", "curios", "lithostitched");
 
+    private static final String ASPECT_INDEX_CACHE = "config/thaumaturge/aspect_index.json";
     private static final String ABSENT_DATAPACK = "datapacks/thaumaturge-absent";
 
     record Options(boolean pyramid, boolean integration, boolean performance) {}
@@ -56,6 +57,7 @@ final class Restore {
             Integration integration = new Integration(downloader);
             integration.plan(plan);
             notes.addAll(integration.notes);
+            BaseAspects.plan(plan);
         }
         if (options.performance()) {
             Performance performance = new Performance();
@@ -93,11 +95,16 @@ final class Restore {
             if (!present.contains(id)) warnings.add("required mod '" + id + "' was not found in mods/");
         }
 
-        installMod(plan, jars, "thaumaturge", "1.1.0", Sources.THAUMATURGE_PATCHED_NAME, () -> {
+        boolean thaumWritten = installMod(plan, jars, "thaumaturge", "1.1.0", Sources.THAUMATURGE_PATCHED_NAME, () -> {
             byte[] original = fetch(Sources.THAUMATURGE_JAR);
-            out.println("Patching Thaumaturge 1.1.0 (issue #617 null guards)...");
+            out.println("Patching Thaumaturge 1.1.0 (issue #617 null guards, compressed item aspects)...");
             return ThaumPatch.patchJar(original);
         });
+        // Thaumaturge 1.1.0 fingerprints this cache by items, base aspects and recipes but not by its own code (seen in
+        // the decompiled AspectIndexFingerprint). After a jar change it keeps serving the aspects the old jar computed.
+        if (thaumWritten && Files.isRegularFile(game.resolve(ASPECT_INDEX_CACHE))) {
+            plan.remove(ASPECT_INDEX_CACHE, "built by another Thaumaturge jar; rebuilt on the next world load");
+        }
         installMod(plan, jars, "appliedthaumaturge", "1.0.0", Sources.APPLIED_NAME,
                 () -> fetch(Sources.APPLIED_JAR));
     }
@@ -108,9 +115,10 @@ final class Restore {
 
     /**
      * Installs {@code fileName} and disables other jars of the same mod. A jar of a newer version than
-     * {@code version} is kept instead, since an official release supersedes the pinned one.
+     * {@code version} is kept instead, since an official release supersedes the pinned one. Returns whether
+     * {@code fileName} is written.
      */
-    private void installMod(Plan plan, List<ModJar> jars, String modId, String version, String fileName,
+    private boolean installMod(Plan plan, List<ModJar> jars, String modId, String version, String fileName,
             JarSource source) throws IOException, InterruptedException {
         List<ModJar> existing = jars.stream().filter(j -> j.declares(modId)).toList();
         for (ModJar j : existing) {
@@ -121,7 +129,7 @@ final class Restore {
                 for (ModJar other : existing) {
                     if (other != j) plan.remove(game.relative(other.path()), "duplicate " + modId + " jar");
                 }
-                return;
+                return false;
             }
         }
         String target = "mods/" + fileName;
@@ -137,6 +145,7 @@ final class Restore {
                 plan.remove(game.relative(j.path()), "other " + modId + " jar; only one version can load");
             }
         }
+        return !current;
     }
 
     private void copied(Plan plan) throws IOException, InterruptedException {

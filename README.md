@@ -77,8 +77,8 @@ FTB App, CurseForge, the Modrinth App, ATLauncher and GDLauncher.
 
 **Mods**
 - Thaumaturge 1.1.0, with a fix for a world-load crash
-  ([#617](https://github.com/Leclowndu93150/Thaumaturge/issues/617)) applied during install. If a newer version is
-  already installed, it is kept.
+  ([#617](https://github.com/Leclowndu93150/Thaumaturge/issues/617)) and fixes to its aspect calculator, applied
+  during install. If a newer version is already installed, it is kept.
 - Applied Thaumaturge 1.0.0.
 
 **Quests**
@@ -93,6 +93,7 @@ FTB App, CurseForge, the Modrinth App, ATLauncher and GDLauncher.
   Apotheosis boons and Dimensional Resources.
 - Thaumaturge ingredients in the Blade of Vitality, Vigor Bow and Causal Anchor recipes, and the Blue Heart
   infusion recipe.
+- Aspects for FTB Materials metals and gems, metal dusts and Mystical Agriculture essences.
 - The Thaumaturge path in the Magic skill tree, in both English and Brazilian Portuguese.
 - Thaumaturge items in the arcane and sapling loot crates and the Arcanist's shop.
 - Thaumaturge settings for Carry On, ServerCore, Dank Storage, Discord status, JEI and Jade.
@@ -129,8 +130,8 @@ the built jar.
 
 ## Compatibility
 
-Tested on every FTB Evolution 2 release from 1.0.1-rc.1 to 1.12.0, including dedicated server boots on 1.8.1, 1.9.0,
-1.10.0, 1.10.1, 1.11.0 and 1.12.0.
+Tested on FTB Evolution 2 1.10.1, 1.11.0 and 1.12.0, including a dedicated server boot on 1.12.0. Earlier
+releases are no longer tested.
 Windows and macOS support is implemented but has not been tested yet. Reports are welcome.
 
 ## Building
@@ -161,6 +162,14 @@ later version redesigned keeps that redesign.
 - **1.1.0 with a crash fix.** Unpatched 1.1.0 crashes on world load with this pack's Cyclops Core recipes
   ([#617](https://github.com/Leclowndu93150/Thaumaturge/issues/617)). The fix adds only two null checks. A newer
   official release replaces it.
+- **Coal, ores, ingots, stone and dirt have aspects again.** Thaumaturge caps each aspect at 500 and then limits
+  every item to a ninth of what it compresses into. With Compressium's 9 tiers, everything more than two tiers below
+  a capped block drops to zero, including items with their own base aspects. The fix stops a capped block from
+  limiting the items it splits into, and never lowers an item below the aspects Thaumaturge declares for it. The
+  installer also deletes `config/thaumaturge/aspect_index.json` so the game rebuilds it.
+- **Tools left in the crafting grid no longer count as ingredients.** An EnergizedPower hammer made every plate and
+  wire worth herba and nothing else. A knife gave Pantry for Blockheads' food metallum. As in Thaumcraft 6, an
+  ingredient that returns itself is skipped.
 - **Applied Thaumaturge 1.0.0**, the version that pack 1.0.0 shipped.
 - **Thaumaturge items are visible again.** Later versions hide every Thaumaturge item from recipe viewers. The
   installer switches that off.
@@ -187,6 +196,12 @@ later version redesigned keeps that redesign.
 - **Recipes use Thaumaturge ingredients again.** The Blade of Vitality and Vigor Bow take Liquid Death instead of
   EvilCraft blood, and the Causal Anchor takes Thaumium instead of Moonstone. Other changes to those recipes stay.
 - **The Blue Heart infusion returns** as a third way to make Blue Hearts.
+- **Modded metals and gems have aspects.** Thaumaturge declares only vanilla materials, so tin, silver, lead,
+  steel and every other FTB Materials metal had none in any form. A global datapack,
+  `datapacks/evo2-thaumaturge-aspects`, gives them Thaumcraft 6's values where Thaumcraft 6 lists the metal, and
+  GregTech's otherwise. Ores, raw ores, dusts, nuggets and blocks follow the ratios Thaumaturge uses for iron. It
+  also adds the vanilla metal and gem dusts, and Mystical Agriculture's essences, whose only aspects came from the
+  infusion crystal.
 
 ### Skills, loot and shops
 
@@ -217,6 +232,22 @@ later version redesigned keeps that redesign.
 - **Thaumium tool parts.** Later versions removed the Hephaestus material system for every metal, not only
   Thaumium.
 - **1.0.0's cinnabar drops and outputs**, replaced by the redesign above.
+
+### Known issues
+
+- **Four crucible recipes create essentia.** Thaumaturge 1.1.0 prices these recipes on Thaumcraft 4's scale and
+  the items on Thaumcraft 6's, so dissolving the output in the crucible returns more than the recipe cost. Pack
+  1.0.0 shipped the same loops, so the installer leaves them alone.
+
+  | Recipe | Cycle | Gain per cycle |
+  |---|---|---|
+  | Iron nugget transmutation | 9 metallum makes 9 nuggets, crafted into an iron ingot (metallum15) | 6 metallum |
+  | Gold nugget transmutation | 9 metallum and 4.5 desiderium make 9 nuggets, crafted into a gold ingot (20) | 6.5 |
+  | Dye | aqua2 and bestia2 make a second ink sac (10) | 6 |
+  | Ice | a snow block (gelum5) with ordo1 and gelum1 makes ice (gelum20) | 13 |
+
+  Smelters return 80 to 97% of an item's aspects, so the dye loop only pays in the crucible. Mystical Agriculture
+  essences are worth a third more when uncrafted into the tier below, but no Thaumaturge recipe consumes them.
 
 </details>
 
