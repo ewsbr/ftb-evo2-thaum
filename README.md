@@ -104,15 +104,15 @@ FTB App, CurseForge, the Modrinth App, ATLauncher and GDLauncher.
 
 These fixes do not depend on Thaumaturge. [PERFORMANCE.md](PERFORMANCE.md) describes each problem and its evidence.
 
-- KubeJS's local web server is turned off. Its accept loop keeps one core busy for the whole session. 1.12.0 already
-  ships it turned off.
+- KubeJS's local web server is turned off. Its accept loop keeps one core busy for the whole session. 1.12.0 and later
+  already ship it turned off.
 - A global datapack, `datapacks/evo2-performance`, adds the `in.prism` objective that Incendium's player tick uses
   but never creates. It also guards the Incendium tick commands that throw several hundred exceptions a second.
 - Iron Jetpacks' HUD reuses its text components, so Minecraft stops re-running bidi reordering on them every frame.
 - Pipez fluid pipes skip building filter lists when a pipe has no filters.
 
-The jar patches apply only to the exact Iron Jetpacks 9.0.3 and Pipez 1.2.31 classes. Another version is skipped
-with a note. A launcher that verifies mod files may report the two patched jars as modified.
+The jar patches apply only to the exact classes of Iron Jetpacks 9.0.3 and 9.0.4 and Pipez 1.2.31. Other versions
+are skipped with a note. A launcher that verifies mod files may report the two patched jars as modified.
 
 The installer adds only what is missing, so after a pack update it re-applies only what the update removed.
 Before writing, it checks the resulting quest book for duplicate IDs, missing quests and item IDs that the
@@ -130,8 +130,8 @@ the built jar.
 
 ## Compatibility
 
-Tested on FTB Evolution 2 1.10.1, 1.11.0 and 1.12.0, including a dedicated server boot on 1.12.0. Earlier
-releases are no longer tested.
+Tested on FTB Evolution 2 1.10.1 to 1.13.0, including a dedicated server boot on 1.13.0. Earlier releases are no
+longer tested.
 Windows and macOS support is implemented but has not been tested yet. Reports are welcome.
 
 ## Building
